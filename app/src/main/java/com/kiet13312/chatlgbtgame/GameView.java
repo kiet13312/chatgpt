@@ -28,7 +28,7 @@ public final class GameView extends View {
     private static final int WHITE=Color.WHITE, DARK=Color.rgb(20,37,60), GOLD=Color.rgb(255,193,56), GREEN=Color.rgb(56,169,105), BLUE=Color.rgb(57,133,218), PURPLE=Color.rgb(139,91,205), RED=Color.rgb(220,79,75);
     private final Paint p=new Paint(3); private final RectF rr=new RectF();
     private final SharedPreferences save; private final Random rng=new Random();
-    private final Bitmap gardenArt,fishArt,studioArt,townMapArt,hubPosterArt;
+    private final Bitmap gardenArt,fishArt,studioArt,townMapArt;
     private String screen="WORLD",notice="Chào mừng đến với Chat LGBT Game!",plantPick="PEA";
     private int coins,gems,energy,xp,level,rod,character,dayFish,miniScore,wood=32,stone=24,glass=8,blocks;
     private boolean giftClaimed,paused,over,hooked,casting,reeling,studioRun,buildMode,heistWon,hasCar,hasHouse,inCar,cityJob,eraseMode;
@@ -96,7 +96,7 @@ public final class GameView extends View {
 
     public GameView(Context c){super(c);setLayerType(View.LAYER_TYPE_SOFTWARE,null);save=c.getSharedPreferences("chat_lgbt_game",Context.MODE_PRIVATE);
         coins=save.getInt("coins",1200);gems=save.getInt("gems",40);energy=save.getInt("energy",100);xp=save.getInt("xp",0);level=save.getInt("level",1);rod=save.getInt("rod",1);character=save.getInt("character",0);gardenLevel=save.getInt("gardenLevel",1);dayFish=save.getInt("dayFish",0);giftClaimed=save.getBoolean("gift",false);variable=save.getInt("variable",1);wood=save.getInt("wood",32);stone=save.getInt("stone",24);glass=save.getInt("glass",8);hasCar=save.getBoolean("hasCar",false);hasHouse=save.getBoolean("hasHouse",false);cityX=save.getFloat("cityX",280);cityY=save.getFloat("cityY",360);carX=save.getFloat("carX",280);carY=save.getFloat("carY",360);feedIndex=Math.max(0,Math.min(4,save.getInt("feedIndex",0)));for(int i=0;i<feedLiked.length;i++){feedLiked[i]=save.getBoolean("feedLiked"+i,false);feedLikes[i]=save.getInt("feedLikes"+i,feedLikes[i]);}
-        for(int i=0;i<discovered.length;i++)discovered[i]=save.getBoolean("discovered"+i,false);gardenArt=vector(R.drawable.garden_art);fishArt=vector(R.drawable.fishing_art);studioArt=vector(R.drawable.studio_art);townMapArt=loadAssetBitmap("town_map.webp");hubPosterArt=loadAssetBitmap("hub_poster.webp");
+        for(int i=0;i<discovered.length;i++)discovered[i]=save.getBoolean("discovered"+i,false);gardenArt=vector(R.drawable.garden_art);fishArt=vector(R.drawable.fishing_art);studioArt=vector(R.drawable.studio_art);townMapArt=buildTownMapBitmap();
         worldX=save.getFloat("worldX",1100);worldY=save.getFloat("worldY",760);targetX=worldX;targetY=worldY;String savedHouse=save.getString("houseBlocks","");for(int i=0;i<Math.min(houseBlocks.length,savedHouse.length());i++)houseBlocks[i]=(byte)Math.max(0,savedHouse.charAt(i)-48);for(byte v:houseBlocks)if(v>0)blocks++;
         for(int i=0;i<puzzleTiles.length;i++)puzzleTiles[i]=i/4;
         setFocusable(true);}
@@ -105,11 +105,147 @@ public final class GameView extends View {
         try(InputStream in=getContext().getAssets().open(name)){return BitmapFactory.decodeStream(in);}
         catch(Exception e){return null;}
     }
+
+    private Bitmap buildTownMapBitmap(){
+        Bitmap b=Bitmap.createBitmap(1200,800,Bitmap.Config.ARGB_8888);
+        Canvas m=new Canvas(b);m.scale(.5f,.5f);drawTownMap(m);return b;
+    }
+    private int shade(int c,float f){return Color.rgb(Math.max(0,Math.min(255,(int)(Color.red(c)*f))),Math.max(0,Math.min(255,(int)(Color.green(c)*f))),Math.max(0,Math.min(255,(int)(Color.blue(c)*f))));}
+    private void detailTree(Canvas c,float x,float y,float r,int n){
+        p.setColor(Color.argb(60,20,34,23));c.drawOval(x-r,y+r*.45f,x+r,y+r*.9f,p);
+        p.setColor(Color.rgb(105,73,48));c.drawRoundRect(x-r*.13f,y-r*.05f,x+r*.13f,y+r*.9f,5,5,p);
+        p.setColor(Color.rgb(45,122,67));c.drawCircle(x,y-r*.35f,r*.76f,p);
+        p.setColor(Color.rgb(62,151,76));c.drawCircle(x-r*.33f,y-r*.44f,r*.48f,p);
+        p.setColor(Color.rgb(81,170,83));c.drawCircle(x+r*.31f,y-r*.52f,r*.42f,p);
+        p.setColor(Color.argb(60,232,255,178));c.drawCircle(x-r*.17f,y-r*.65f,r*.19f,p);
+        if(n%4==0){p.setColor(Color.rgb(247,123,133));c.drawCircle(x+r*.3f,y-r*.2f,5,p);c.drawCircle(x-r*.32f,y-r*.12f,5,p);}
+    }
+    private void flowerBed(Canvas c,float x,float y,float w,float h,int n){
+        box(c,x,y,w,h,Color.rgb(83,132,68),8);
+        for(int i=0;i<w/25;i++){float fx=x+12+i*24,fy=y+h*.48f+(float)Math.sin(i+n)*h*.14f;p.setColor(Color.rgb(49,111,56));c.drawLine(fx,fy,fx,fy+h*.28f,p);
+            int col=n%2==0?Color.rgb(255,186,105):Color.rgb(245,130,169);p.setColor(col);
+            for(int q=0;q<5;q++){double a=q*Math.PI*2/5;c.drawCircle(fx+(float)Math.cos(a)*6,fy+(float)Math.sin(a)*6,4,p);}
+            p.setColor(Color.rgb(255,238,163));c.drawCircle(fx,fy,3,p);}
+    }
+    private void mapBench(Canvas c,float x,float y){
+        p.setColor(Color.argb(55,20,30,25));c.drawOval(x,y+18,x+88,y+27,p);
+        p.setColor(Color.rgb(102,68,43));c.drawRect(x+9,y+5,x+16,y+28,p);c.drawRect(x+72,y+5,x+79,y+28,p);
+        p.setColor(Color.rgb(176,117,65));c.drawRect(x,y,x+88,y+9,p);c.drawRect(x+3,y-7,x+85,y-1,p);c.drawRect(x+3,y+9,x+85,y+15,p);
+        p.setColor(Color.rgb(94,59,38));c.drawLine(x+5,y+4,x+83,y+4,p);
+    }
+    private void mapLamp(Canvas c,float x,float y){
+        p.setColor(Color.argb(60,20,25,20));c.drawOval(x-8,y+20,x+18,y+28,p);
+        p.setColor(Color.rgb(67,70,73));c.drawRoundRect(x,y-5,x+7,y+27,3,3,p);
+        p.setColor(Color.rgb(246,218,151));rr.set(x-7,y-30,x+15,y-6);c.drawRoundRect(rr,6,6,p);
+        p.setColor(Color.argb(65,255,215,120));c.drawCircle(x+4,y-18,20,p);
+        p.setColor(Color.rgb(64,67,70));c.drawRect(x-9,y-35,x+17,y-30,p);
+    }
+    private void detailBuilding(Canvas c,float x,float y,float w,float h,int wall,int roof,String title,boolean shop){
+        p.setColor(Color.argb(65,20,30,25));c.drawOval(x+5,y+h-2,x+w+15,y+h+17,p);
+        box(c,x,y+18,w,h-18,wall,8);
+        p.setColor(shade(wall,.78f));c.drawRect(x+w-13,y+26,x+w,y+h-7,p);
+        Path r=new Path();r.moveTo(x-13,y+28);r.lineTo(x+w*.5f,y-35);r.lineTo(x+w+13,y+28);r.close();p.setColor(roof);c.drawPath(r,p);
+        p.setColor(shade(roof,.72f));c.drawRect(x-13,y+25,x+w+13,y+34,p);
+        p.setColor(Color.argb(65,255,240,210));p.setStrokeWidth(3);for(int i=0;i<4;i++){float q=x+14+i*(w-20)/4;c.drawLine(q,y+20,q+w*.14f,y+1,p);}
+        for(int i=0;i<2;i++){float wx=x+17+i*(w-52)*.5f,wy=y+51;p.setColor(Color.rgb(94,155,187));rr.set(wx,wy,wx+28,wy+29);c.drawRoundRect(rr,4,4,p);
+            p.setColor(Color.rgb(239,227,198));p.setStrokeWidth(4);c.drawLine(wx+14,wy,wx+14,wy+29,p);c.drawLine(wx,wy+14,wx+28,wy+14,p);}
+        p.setColor(Color.rgb(103,69,47));rr.set(x+w*.42f,y+h-55,x+w*.61f,y+h-6);c.drawRoundRect(rr,5,5,p);
+        p.setColor(Color.rgb(246,209,132));c.drawCircle(x+w*.57f,y+h-31,3,p);
+        p.setColor(Color.rgb(247,231,188));box(c,x+w*.5f-46,y+9,92,22,Color.rgb(249,231,189),5);
+        txt(c,title,x+w*.5f,y+25,11,Color.rgb(76,55,42),true,Paint.Align.CENTER);
+        if(shop){for(int i=0;i<6;i++){p.setColor(i%2==0?Color.rgb(240,95,91):Color.WHITE);c.drawRect(x+9+i*(w-18)/6,y+19,x+9+(i+1)*(w-18)/6,y+29,p);}}
+        for(int i=0;i<2;i++){p.setColor(Color.rgb(61,114,59));c.drawRect(x+8+i*(w-29),y+h-4,x+14+i*(w-29),y+h+8,p);p.setColor(Color.rgb(247,157,117));c.drawCircle(x+11+i*(w-29),y+h-9,7,p);}
+    }
+    private void fountainArt(Canvas c,float x,float y){
+        p.setColor(Color.argb(55,20,28,26));c.drawOval(x-170,y+60,x+170,y+100,p);
+        p.setColor(Color.rgb(183,177,151));c.drawOval(x-163,y-56,x+163,y+75,p);
+        p.setColor(Color.rgb(111,139,147));c.drawOval(x-145,y-45,x+145,y+61,p);
+        p.setColor(Color.rgb(54,161,199));c.drawOval(x-126,y-34,x+126,y+48,p);
+        p.setColor(Color.rgb(126,214,225));c.drawArc(x-110,y-25,x+110,y+41,190,155,false,p);
+        p.setColor(Color.rgb(193,188,164));c.drawRoundRect(x-48,y-39,x+48,y+22,12,12,p);
+        p.setColor(Color.rgb(111,157,164));c.drawRoundRect(x-31,y-60,x+31,y+18,9,9,p);
+        p.setColor(Color.rgb(92,198,222));c.drawOval(x-21,y-74,x+21,y-51,p);
+        p.setColor(Color.argb(140,198,241,242));c.drawLine(x,y-51,x-12,y-96,p);c.drawLine(x,y-51,x+14,y-91,p);
+        p.setColor(Color.rgb(255,249,210));c.drawCircle(x-12,y-96,4,p);c.drawCircle(x+14,y-91,4,p);
+    }
+    private void ferrisWheel(Canvas c,float x,float y){
+        p.setColor(Color.rgb(67,70,78));p.setStrokeWidth(13);c.drawLine(x-75,y+108,x,y,p);c.drawLine(x+75,y+108,x,y,p);
+        p.setColor(Color.rgb(237,209,157));p.setStyle(Paint.Style.STROKE);p.setStrokeWidth(8);c.drawCircle(x,y,104,p);p.setStrokeWidth(4);
+        for(int i=0;i<12;i++){double a=i*Math.PI/6;c.drawLine(x,y,x+(float)Math.cos(a)*104,y+(float)Math.sin(a)*104,p);}p.setStyle(Paint.Style.FILL);
+        int[] cols={GOLD,BLUE,RED,GREEN,PURPLE};for(int i=0;i<8;i++){double a=i*Math.PI/4;float xx=x+(float)Math.cos(a)*104,yy=y+(float)Math.sin(a)*104;p.setColor(cols[i%cols.length]);rr.set(xx-14,yy-12,xx+14,yy+15);c.drawRoundRect(rr,5,5,p);p.setColor(WHITE);c.drawCircle(xx,yy,3,p);}
+        p.setColor(Color.rgb(76,79,83));c.drawCircle(x,y,14,p);p.setColor(GOLD);c.drawCircle(x,y,8,p);
+    }
+    private void harborArt(Canvas c){
+        p.setColor(Color.rgb(47,147,190));c.drawOval(90,1050,760,1540,p);
+        p.setColor(Color.rgb(107,206,216));p.setStyle(Paint.Style.STROKE);p.setStrokeWidth(8);c.drawArc(110,1070,740,1520,190,155,false,p);p.setStyle(Paint.Style.FILL);
+        for(int i=0;i<9;i++){float x=135+i*64,y=1120+(i%3)*90;p.setColor(Color.argb(60,235,255,255));c.drawLine(x,y,x+36,y-6,p);}
+        p.setColor(Color.rgb(96,67,46));c.drawRect(135,1300,570,1360,p);for(int i=0;i<11;i++){p.setColor(i%2==0?Color.rgb(154,108,68):Color.rgb(176,128,78));c.drawRect(140+i*39,1304,176+i*39,1357,p);}
+        // little boat and lily pads
+        p.setColor(Color.rgb(104,66,44));Path boat=new Path();boat.moveTo(292,1183);boat.lineTo(437,1183);boat.lineTo(404,1226);boat.lineTo(326,1226);boat.close();c.drawPath(boat,p);
+        p.setColor(Color.rgb(238,223,183));c.drawRect(350,1162,356,1184,p);Path sail=new Path();sail.moveTo(356,1164);sail.lineTo(414,1182);sail.lineTo(356,1182);sail.close();p.setColor(Color.rgb(243,236,211));c.drawPath(sail,p);
+        for(int i=0;i<6;i++){float x=190+i*82,y=1082+(i%2)*305;p.setColor(Color.rgb(72,157,95));c.drawOval(x,y,x+31,y+15,p);p.setColor(Color.rgb(245,187,128));c.drawCircle(x+14,y+6,3,p);}
+    }
+    private void sportsArt(Canvas c){
+        box(c,1650,640,560,340,Color.rgb(50,126,73),24);box(c,1674,660,512,300,Color.rgb(71,151,82),12);
+        p.setColor(Color.argb(200,240,248,222));p.setStyle(Paint.Style.STROKE);p.setStrokeWidth(5);c.drawRect(1687,672,2175,947,p);c.drawLine(1931,672,1931,947,p);c.drawCircle(1931,810,59,p);c.drawRect(1687,752,1754,872,p);c.drawRect(2108,752,2175,872,p);p.setStyle(Paint.Style.FILL);
+        box(c,1660,770,22,75,WHITE,2);box(c,2174,770,22,75,WHITE,2);
+    }
+    private void farmArt(Canvas c){
+        box(c,1590,1080,760,430,Color.rgb(154,183,104),20);
+        for(int row=0;row<7;row++){float yy=1170+row*42;p.setColor(Color.rgb(131,94,51));p.setStrokeWidth(14);c.drawLine(1640,yy,2310,yy,p);for(int col=0;col<15;col++){float xx=1658+col*44;p.setColor(Color.rgb(62,132,57));c.drawLine(xx,yy-6,xx-5,yy-20,p);c.drawLine(xx,yy-6,xx+8,yy-21,p);p.setColor(Color.rgb(105,171,69));c.drawCircle(xx-4,yy-21,5,p);c.drawCircle(xx+7,yy-20,5,p);}}
+        detailBuilding(c,1835,1090,245,195,Color.rgb(211,160,111),Color.rgb(159,67,63),"FARM",false);
+        p.setColor(Color.rgb(194,154,100));c.drawRect(2110,1140,2200,1295,p);p.setColor(Color.rgb(139,83,54));c.drawRect(2123,1153,2188,1293,p);
+    }
+    private void racetrackArt(Canvas c){
+        p.setColor(Color.rgb(177,179,163));c.drawOval(800,1120,1535,1515,p);p.setColor(Color.rgb(54,60,66));c.drawOval(828,1147,1507,1488,p);
+        p.setColor(Color.rgb(102,164,91));c.drawOval(930,1220,1400,1414,p);
+        p.setColor(WHITE);p.setStyle(Paint.Style.STROKE);p.setStrokeWidth(6);c.drawOval(855,1173,1480,1462,p);p.setStyle(Paint.Style.FILL);
+        for(int i=0;i<8;i++){p.setColor(i%2==0?WHITE:Color.rgb(54,59,66));c.drawRect(850+i*86,1139,893+i*86,1157,p);}
+        p.setColor(RED);c.drawRect(1150,1110,1160,1050,p);Path flag=new Path();flag.moveTo(1160,1050);flag.lineTo(1210,1064);flag.lineTo(1160,1080);flag.close();p.setColor(WHITE);c.drawPath(flag,p);
+    }
+    private void drawTownMap(Canvas c){
+        c.drawColor(Color.rgb(110,173,99));Random r=new Random(731);
+        for(int i=0;i<330;i++){float x=r.nextInt((int)WORLD_W),y=r.nextInt((int)WORLD_H),sz=8+r.nextInt(32);p.setColor(i%3==0?Color.rgb(121,184,106):i%3==1?Color.rgb(101,164,91):Color.rgb(130,189,112));c.drawOval(x-sz,y-sz*.42f,x+sz,y+sz*.42f,p);}
+        // waterfall ridge and harbor
+        p.setColor(Color.rgb(93,126,94));Path ridge=new Path();ridge.moveTo(0,0);ridge.lineTo(780,0);ridge.lineTo(570,300);ridge.lineTo(290,455);ridge.lineTo(0,390);ridge.close();c.drawPath(ridge,p);
+        p.setColor(Color.rgb(66,151,183));c.drawRoundRect(120,55,265,380,65,65,p);p.setColor(Color.rgb(155,221,225));c.drawRoundRect(158,60,211,360,25,25,p);
+        harborArt();
+        // roads through the districts
+        road(c,1180,790,450,360);road(c,1180,790,1500,310);road(c,1180,790,2070,400);road(c,1180,790,300,900);
+        road(c,1180,790,900,1260);road(c,1180,790,1950,820);road(c,1180,790,1900,1320);road(c,1180,790,570,1440);
+        road(c,350,360,790,250);road(c,1500,310,1950,300);road(c,2070,400,2160,860);road(c,900,1260,1350,1370);road(c,1350,1370,1900,1320);
+        // central plaza and fountain
+        p.setColor(Color.rgb(183,174,145));c.drawOval(830,525,1515,1050,p);p.setColor(Color.rgb(204,194,166));c.drawOval(858,550,1488,1025,p);
+        p.setColor(Color.rgb(162,151,126));p.setStyle(Paint.Style.STROKE);p.setStrokeWidth(4);for(int i=0;i<7;i++)c.drawLine(875,575+i*62,1475,575+i*62,p);for(int i=0;i<8;i++)c.drawLine(880+i*82,560,880+i*82,1010,p);p.setStyle(Paint.Style.FILL);
+        fountainArt(c,1170,780);
+        // shops, civic hall, and colorful destinations
+        ferrisWheel(c,1900,220);
+        detailBuilding(c,900,125,245,170,Color.rgb(235,213,168),Color.rgb(166,77,74),"TOWN HALL",false);
+        detailBuilding(c,420,390,190,145,Color.rgb(233,201,153),Color.rgb(179,79,66),"CAFE",true);
+        detailBuilding(c,645,365,180,155,Color.rgb(177,204,198),Color.rgb(67,111,140),"MARKET",true);
+        detailBuilding(c,1500,210,235,175,Color.rgb(191,182,220),Color.rgb(92,72,145),"STUDIO",true);
+        detailBuilding(c,2050,510,180,145,Color.rgb(231,201,150),Color.rgb(72,135,171),"HOME",false);
+        detailBuilding(c,270,745,190,145,Color.rgb(217,190,151),Color.rgb(169,88,64),"HOUSE",false);
+        detailBuilding(c,590,1160,180,140,Color.rgb(223,196,157),Color.rgb(76,125,161),"HOUSE",false);
+        detailBuilding(c,1450,1020,190,145,Color.rgb(225,198,159),Color.rgb(157,87,67),"HOUSE",false);
+        // gardens, park furniture and lampposts
+        flowerBed(c,280,555,270,70,1);flowerBed(c,570,555,220,65,2);flowerBed(c,870,465,240,56,3);flowerBed(c,1350,470,240,58,4);
+        flowerBed(c,1470,930,220,65,5);flowerBed(c,2200,920,130,60,6);
+        mapBench(c,920,990);mapBench(c,1350,990);mapBench(c,690,760);mapBench(c,1590,540);
+        mapLamp(c,790,540);mapLamp(c,1530,540);mapLamp(c,820,1030);mapLamp(c,1500,1030);
+        sportsArt(c);farmArt(c);racetrackArt(c);
+        for(int i=0;i<58;i++){float x=30+(i*137)%2320,y=30+(i*223)%1510;if((x<230||x>2260||y<100||y>1480)||i%3==0)detailTree(c,x,y,24+(i%3)*7,i);}
+        for(int i=0;i<18;i++){float x=300+(i*127)%1780,y=270+(i*173)%1100;if(i%2==0)detailTree(c,x,y,18+(i%4)*4,i+5);}
+        // paving, road crossings, and small stone trails
+        for(int i=0;i<13;i++){float x=950+i*22;p.setColor(i%2==0?WHITE:Color.rgb(225,215,190));c.drawRect(x,1040,x+12,1080,p);}
+        for(int i=0;i<16;i++){float x=240+i*114;p.setColor(Color.rgb(127,98,69));c.drawOval(x,1500,x+32,1516,p);}
+    }
+
     private void persist(){save.edit().putInt("coins",coins).putInt("gems",gems).putInt("energy",energy).putInt("xp",xp).putInt("level",level).putInt("rod",rod).putInt("character",character).putInt("gardenLevel",gardenLevel).putInt("dayFish",dayFish).putBoolean("gift",giftClaimed).putInt("variable",variable).putFloat("worldX",worldX).putFloat("worldY",worldY).putInt("wood",wood).putInt("stone",stone).putInt("glass",glass).putBoolean("hasCar",hasCar).putBoolean("hasHouse",hasHouse).putFloat("cityX",cityX).putFloat("cityY",cityY).putFloat("carX",carX).putFloat("carY",carY).putString("houseBlocks",encodeHouse()).apply();}
 
     @Override protected void onDraw(Canvas c){super.onDraw(c);scale=Math.min(getWidth()/W,getHeight()/H);ox=(getWidth()-W*scale)/2;oy=(getHeight()-H*scale)/2;c.save();c.translate(ox,oy);c.scale(scale,scale);long now=System.nanoTime();float dt=last==0?.016f:Math.min(.05f,(now-last)/1e9f);last=now;tick(dt);
         switch(screen){case "HUB":case "WORLD":worldScreen(c);break;case "CUTSCENE":cutsceneScreen(c);break;case "GARDEN":gardenScreen(c);break;case "FISH":fishScreen(c);break;case "STUDIO":studioScreen(c);break;case "TANK":tankScreen(c);break;case "HEIST":heistScreen(c);break;case "SURVIVAL":survivalScreen(c);break;case "RACE":raceScreen(c);break;case "MINI":miniScreen(c);break;case "ARCADE":arcadeScreen(c);break;case "CITY":cityScreen(c);break;case "BUILD":buildScreen(c);break;case "ONLINE":onlineScreen(c);break;case "SHOP":shopScreen(c);break;case "BAG":bagScreen(c);break;case "TASK":taskScreen(c);break;default:settingsScreen(c);}c.restore();postInvalidateDelayed(32);}
-    private void tick(float d){if(screen.equals("GARDEN")&&!paused&&!over)gardenTick(d);if(screen.equals("FISH")&&!over)fishTick(d);if(screen.equals("STUDIO")&&studioRun){studioX+=d*(35+variable*5);if(studioX>915)studioX=705;}if(screen.equals("TANK")&&!over)tankTick(d);if(screen.equals("HEIST")&&!over){guardX-=d*14;if(guardX<220)guardX=760;if(Math.abs(guardX-heroX)<25&&Math.abs(heroY-430)<42)over=true;}if(screen.equals("RACE")&&!over)raceTick(d);if(screen.equals("WORLD"))worldTick(d);if(screen.equals("ARCADE"))arcadeTick(d);if(screen.equals("CITY"))cityTick(d);}
+    private void tick(float d){if(screen.equals("GARDEN")&&!paused&&!over)gardenTick(d);if(screen.equals("FISH")&&!over)fishTick(d);if(screen.equals("STUDIO")&&studioRun){studioX+=d*(35+variable*5);if(studioX>915)studioX=705;}if(screen.equals("TANK")&&!over)tankTick(d);if(screen.equals("HEIST")&&!over){guardX-=d*14;if(guardX<220)guardX=760;if(Math.abs(guardX-heroX)<25&&Math.abs(heroY-430)<42)over=true;}if(screen.equals("RACE")&&!over)raceTick(d);if(screen.equals("WORLD"))worldTick(d);if(screen.equals("CUTSCENE"))t+=d;if(screen.equals("ARCADE"))arcadeTick(d);if(screen.equals("CITY"))cityTick(d);}
     private void bg(Canvas c,int a,int b){p.setShader(new LinearGradient(0,0,0,H,a,b,Shader.TileMode.CLAMP));c.drawRect(0,0,W,H,p);p.setShader(null);}
     private void txt(Canvas c,String s,float x,float y,float z,int color,boolean bold,Paint.Align align){p.setColor(color);p.setTextSize(z);p.setTextAlign(align);p.setTypeface(Typeface.create("sans-serif-rounded",bold?Typeface.BOLD:Typeface.NORMAL));p.setStyle(Paint.Style.FILL);c.drawText(s,x,y,p);}
     private void box(Canvas c,float x,float y,float w,float h,int color,float rad){rr.set(x,y,x+w,y+h);p.setColor(color);p.setStyle(Paint.Style.FILL);p.clearShadowLayer();c.drawRoundRect(rr,rad,rad,p);p.setColor(Color.argb(45,255,255,255));p.setStyle(Paint.Style.STROKE);p.setStrokeWidth(1);c.drawRoundRect(rr,rad,rad,p);p.setStyle(Paint.Style.FILL);}
@@ -131,10 +267,12 @@ public final class GameView extends View {
     private String encodeHouse(){StringBuilder b=new StringBuilder();for(byte v:houseBlocks)b.append((char)(48+Math.max(0,Math.min(6,v))));return b.toString();}
     private float cameraX(){return Math.max(W-WORLD_W,Math.min(0,W/2-worldX));}
     private float cameraY(){return Math.max(H-WORLD_H,Math.min(0,H/2-worldY));}
+    private void queueWorldStep(float dx,float dy){targetX=Math.max(45,Math.min(WORLD_W-45,worldX+dx));targetY=Math.max(70,Math.min(WORLD_H-45,worldY+dy));moving=true;}
     private void worldTick(float d){
-        if(moving){float dx=targetX-worldX,dy=targetY-worldY,dist=(float)Math.hypot(dx,dy);if(dist<7)moving=false;else{float step=Math.min(dist,215*d);worldX+=dx/dist*step;worldY+=dy/dist*step;}}
-        worldX=Math.max(50,Math.min(WORLD_W-50,worldX));worldY=Math.max(80,Math.min(WORLD_H-50,worldY));
-        nearby=-1;for(int i=0;i<landmarks.length;i++)if(Math.hypot(worldX-landmarks[i].x,worldY-landmarks[i].y)<115){nearby=i;break;}
+        t+=d;
+        if(moving){float dx=targetX-worldX,dy=targetY-worldY,dist=(float)Math.hypot(dx,dy);if(dist<7)moving=false;else{float step=Math.min(dist,255*d);worldX+=dx/dist*step;worldY+=dy/dist*step;}}
+        worldX=Math.max(55,Math.min(WORLD_W-55,worldX));worldY=Math.max(85,Math.min(WORLD_H-55,worldY));
+        nearby=-1;float best=135;for(int i=0;i<landmarks.length;i++){float d0=(float)Math.hypot(worldX-landmarks[i].x,worldY-landmarks[i].y);if(d0<best){best=d0;nearby=i;}}
     }
     private void tree(Canvas c,float x,float y,float r){
         p.setColor(Color.argb(65,30,65,40));c.drawCircle(x+5,y+7,r+2,p);p.setColor(Color.rgb(112,83,54));c.drawRect(x-4,y,x+4,y+r+15,p);
@@ -145,49 +283,70 @@ public final class GameView extends View {
         p.setStrokeWidth(5);p.setColor(Color.rgb(231,218,180));c.drawLine(x1,y1,x2,y2,p);p.setStyle(Paint.Style.FILL);
     }
     private void landmarkArt(Canvas c,Landmark l,int index){
-        float x=l.x,y=l.y;p.setColor(Color.argb(75,20,35,28));c.drawOval(x-25,y+22,x+25,y+31,p);
-        p.setColor(Color.rgb(71,78,72));c.drawRect(x-4,y-2,x+4,y+25,p);p.setColor(l.color);c.drawCircle(x,y-13,29,p);
-        p.setColor(Color.WHITE);p.setStyle(Paint.Style.STROKE);p.setStrokeWidth(4);c.drawCircle(x,y-13,22,p);p.setStyle(Paint.Style.FILL);
-        txt(c,"★",x,y-4,22,WHITE,true,Paint.Align.CENTER);box(c,x-100,y+31,200,29,Color.argb(225,17,34,52),8);
-        txt(c,l.name,x,y+50,11,WHITE,true,Paint.Align.CENTER);
-        if(discovered[index]){box(c,x+72,y-43,26,22,Color.rgb(55,160,100),7);txt(c,"✓",x+85,y-27,14,WHITE,true,Paint.Align.CENTER);}
+        float x=l.x,y=l.y+(float)Math.sin(t*2+index)*2.2f;
+        p.setColor(Color.argb(55,15,26,25));c.drawOval(x-28,y+20,x+29,y+28,p);
+        p.setColor(Color.argb(70,255,255,255));c.drawCircle(x,y-14,34,p);
+        p.setColor(l.color);c.drawCircle(x,y-14,24,p);
+        p.setColor(Color.WHITE);p.setStyle(Paint.Style.STROKE);p.setStrokeWidth(3);c.drawCircle(x,y-14,18,p);p.setStyle(Paint.Style.FILL);
+        txt(c,locationGlyph(l.mode),x,y-7,18,WHITE,true,Paint.Align.CENTER);
+        box(c,x-95,y+19,190,30,Color.argb(230,13,28,46),8);
+        txt(c,l.name,x,y+40,13,WHITE,true,Paint.Align.CENTER);
+        if(discovered[index]){p.setColor(Color.rgb(120,222,157));c.drawCircle(x+82,y+20,8,p);txt(c,"✓",x+82,y+24,10,DARK,true,Paint.Align.CENTER);}
+    }
+    private String locationGlyph(String mode){
+        switch(mode){case "FISH":return "⚓";case "GARDEN":return "✿";case "FARM":return "♣";case "CITY":return "⌂";case "STUDIO":return "✎";case "RACE":return "➤";case "SPORT":return "⚽";case "PET":return "♥";case "RHYTHM":return "♫";case "BUILD":case "SURVIVAL":return "▦";case "ARCADE":return "★";default:return "◆";}
     }
     private void drawChibiHuman(Canvas c,float x,float y,int shirt,int hair,boolean main){
-        p.setColor(Color.argb(80,20,35,30));c.drawOval(x-24,y+24,x+24,y+35,p);
-        p.setColor(Color.rgb(47,49,60));rr.set(x-17,y-17,x-2,y+29);c.drawRoundRect(rr,5,5,p);rr.set(x+2,y-17,x+17,y+29);c.drawRoundRect(rr,5,5,p);
-        p.setColor(Color.rgb(34,39,48));rr.set(x-19,y+22,x-1,y+33);c.drawRoundRect(rr,5,5,p);rr.set(x+1,y+22,x+19,y+33);c.drawRoundRect(rr,5,5,p);
-        p.setColor(Color.rgb(244,190,147));rr.set(x-27,y-57,x-17,y-23);c.drawRoundRect(rr,5,5,p);rr.set(x+17,y-57,x+27,y-23);c.drawRoundRect(rr,5,5,p);
-        p.setColor(shirt);rr.set(x-23,y-61,x+23,y-17);c.drawRoundRect(rr,9,9,p);p.setColor(Color.rgb(245,196,153));rr.set(x-8,y-72,x+8,y-56);c.drawRoundRect(rr,4,4,p);
-        p.setColor(Color.rgb(247,199,158));rr.set(x-23,y-111,x+23,y-66);c.drawRoundRect(rr,16,16,p);
-        p.setColor(hair);Path hp=new Path();hp.moveTo(x-24,y-87);hp.quadTo(x-30,y-119,x-4,y-119);hp.quadTo(x+25,y-126,x+25,y-92);hp.lineTo(x+15,y-99);hp.lineTo(x+7,y-88);hp.lineTo(x-1,y-99);hp.lineTo(x-13,y-88);hp.close();c.drawPath(hp,p);
-        p.setColor(Color.rgb(38,43,53));c.drawCircle(x-9,y-88,3.2f,p);c.drawCircle(x+9,y-88,3.2f,p);
-        p.setColor(Color.WHITE);c.drawCircle(x-10,y-89,1.2f,p);c.drawCircle(x+8,y-89,1.2f,p);p.setColor(Color.rgb(167,83,78));c.drawCircle(x,y-76,2,p);
-        if(main){p.setColor(GOLD);c.drawCircle(x+21,y-107,5,p);}
+        float bob=(float)Math.sin(t*3.1+(main?0:shirt%7))*(moving&&main?3.2f:1.2f);y+=bob;
+        p.setColor(Color.argb(75,20,30,27));c.drawOval(x-28,y+22,x+29,y+34,p);
+        p.setColor(Color.rgb(32,39,53));rr.set(x-18,y-22,x-3,y+24);c.drawRoundRect(rr,5,5,p);rr.set(x+3,y-22,x+18,y+24);c.drawRoundRect(rr,5,5,p);
+        p.setColor(Color.rgb(48,60,78));c.drawLine(x-13,y-12,x-13,y+15,p);c.drawLine(x+9,y-12,x+9,y+15,p);
+        p.setColor(Color.rgb(242,242,235));rr.set(x-21,y+17,x-1,y+31);c.drawRoundRect(rr,5,5,p);rr.set(x+1,y+17,x+21,y+31);c.drawRoundRect(rr,5,5,p);
+        p.setColor(Color.rgb(60,72,91));c.drawLine(x-18,y+23,x-5,y+23,p);c.drawLine(x+4,y+23,x+17,y+23,p);
+        if(!main||shirt!=Color.rgb(65,122,213)){p.setColor(Color.rgb(111,75,53));rr.set(x+14,y-61,x+29,y-18);c.drawRoundRect(rr,5,5,p);p.setColor(Color.rgb(210,166,107));c.drawRect(x+17,y-53,x+26,y-35,p);}
+        p.setColor(Color.rgb(244,190,147));rr.set(x-29,y-58,x-18,y-25);c.drawRoundRect(rr,5,5,p);rr.set(x+18,y-58,x+29,y-25);c.drawRoundRect(rr,5,5,p);
+        p.setColor(shade(shirt,.72f));rr.set(x-25,y-64,x+25,y-16);c.drawRoundRect(rr,9,9,p);
+        p.setColor(shirt);rr.set(x-22,y-62,x+22,y-20);c.drawRoundRect(rr,8,8,p);
+        p.setColor(shade(shirt,1.22f));c.drawLine(x-17,y-55,x-17,y-28,p);c.drawLine(x+17,y-55,x+17,y-28,p);
+        p.setColor(Color.rgb(248,223,164));c.drawLine(x,y-57,x,y-23,p);rr.set(x-15,y-43,x-4,y-31);c.drawRoundRect(rr,3,3,p);
+        Path collar=new Path();collar.moveTo(x-11,y-63);collar.lineTo(x,y-51);collar.lineTo(x+11,y-63);collar.lineTo(x+5,y-43);collar.lineTo(x-5,y-43);collar.close();p.setColor(Color.rgb(255,229,179));c.drawPath(collar,p);
+        p.setColor(Color.rgb(237,179,139));rr.set(x-8,y-77,x+8,y-59);c.drawRoundRect(rr,4,4,p);
+        p.setColor(Color.rgb(248,202,165));rr.set(x-24,y-119,x+24,y-68);c.drawRoundRect(rr,17,17,p);
+        p.setColor(Color.rgb(224,157,124));c.drawCircle(x-23,y-91,7,p);c.drawCircle(x+23,y-91,7,p);
+        p.setColor(hair);Path hp=new Path();hp.moveTo(x-25,y-93);hp.quadTo(x-34,y-129,x-10,y-126);hp.quadTo(x+12,y-136,x+26,y-109);hp.lineTo(x+25,y-85);hp.lineTo(x+14,y-97);hp.lineTo(x+6,y-84);hp.lineTo(x-2,y-99);hp.lineTo(x-13,y-87);hp.lineTo(x-22,y-99);hp.close();c.drawPath(hp,p);
+        p.setColor(shade(hair,1.28f));c.drawLine(x-16,y-113,x-4,y-124,p);c.drawLine(x+1,y-119,x+13,y-118,p);
+        p.setColor(Color.rgb(37,40,52));c.drawCircle(x-9,y-90,3.6f,p);c.drawCircle(x+9,y-90,3.6f,p);
+        p.setColor(Color.WHITE);c.drawCircle(x-10,y-91,1.5f,p);c.drawCircle(x+8,y-91,1.5f,p);
+        p.setColor(Color.rgb(75,48,45));c.drawLine(x-13,y-98,x-5,y-99,p);c.drawLine(x+6,y-99,x+14,y-98,p);
+        p.setColor(Color.rgb(163,78,83));c.drawLine(x-3,y-78,x+4,y-78,p);
+        if(main){p.setColor(GOLD);c.drawCircle(x+21,y-118,6,p);p.setColor(Color.WHITE);c.drawCircle(x+21,y-118,2,p);}
     }
     private void drawPlayer(Canvas c,float x,float y){drawChibiHuman(c,x,y,Color.rgb(65,122,213),Color.rgb(46,43,62),true);}
     private void drawTownNpc(Canvas c,float x,float y,int index){
-        int[] shirts={Color.rgb(229,113,105),Color.rgb(83,157,123),Color.rgb(238,185,82),Color.rgb(138,114,193),Color.rgb(67,156,185)};
-        int[] hairs={Color.rgb(66,47,43),Color.rgb(145,89,52),Color.rgb(45,43,55),Color.rgb(190,135,82)};
+        int[] shirts={Color.rgb(229,113,105),Color.rgb(83,157,123),Color.rgb(238,185,82),Color.rgb(138,114,193),Color.rgb(67,156,185),Color.rgb(72,95,174)};
+        int[] hairs={Color.rgb(66,47,43),Color.rgb(145,89,52),Color.rgb(45,43,55),Color.rgb(190,135,82),Color.rgb(92,67,110)};
         drawChibiHuman(c,x,y,shirts[index%shirts.length],hairs[index%hairs.length],false);
+        if(index%4==0){box(c,x+19,y-158,39,24,Color.argb(220,255,255,245),7);txt(c,"•••",x+38,y-141,13,DARK,true,Paint.Align.CENTER);}
     }
     private void worldScreen(Canvas c){
-        c.drawColor(Color.rgb(105,178,111));float camX=cameraX(),camY=cameraY();c.save();c.translate(camX,camY);
-        if(townMapArt!=null){p.setFilterBitmap(false);c.drawBitmap(townMapArt,null,new RectF(0,0,WORLD_W,WORLD_H),p);}
-        else{
-            p.setColor(Color.rgb(116,183,102));c.drawRect(0,0,WORLD_W,WORLD_H,p);
-            for(int i=0;i<24;i++){float x=(i*317)%WORLD_W+30,y=(i*197)%WORLD_H+30;p.setColor(i%2==0?Color.rgb(124,190,105):Color.rgb(107,175,98));c.drawOval(x-78,y-35,x+78,y+35,p);}
-            for(int i=0;i<42;i++){float x=40+(i*131)%2320,y=35+(i*223)%1510;tree(c,x,y,18+(i%3)*4);}
-        }
+        c.drawColor(Color.rgb(102,166,93));float camX=cameraX(),camY=cameraY();c.save();c.translate(camX,camY);
+        if(townMapArt!=null){p.setColor(Color.WHITE);p.setFilterBitmap(false);c.drawBitmap(townMapArt,null,new RectF(0,0,WORLD_W,WORLD_H),p);}
+        else{p.setColor(Color.rgb(116,183,102));c.drawRect(0,0,WORLD_W,WORLD_H,p);for(int i=0;i<60;i++)detailTree(c,40+(i*97)%2320,40+(i*131)%1510,28,i);}
         for(int i=0;i<landmarks.length;i++)landmarkArt(c,landmarks[i],i);
-        for(int i=0;i<13;i++){float nx=160+((i*317)%2080),ny=180+((i*191)%1250);if(Math.hypot(nx-worldX,ny-worldY)>150)drawTownNpc(c,nx,ny,i);}
+        float[][] npc={{270,520},{540,720},{760,410},{1020,430},{1420,520},{1810,470},{2070,770},{740,1040},{1100,1170},{1600,890},{2050,1120},{510,1380},{1280,1430},{1770,1320},{940,240},{1520,240}};
+        for(int i=0;i<npc.length;i++){float nx=npc[i][0]+(float)Math.sin(t*1.1f+i)*6,ny=npc[i][1]+(float)Math.cos(t*.9f+i)*3;if(Math.hypot(nx-worldX,ny-worldY)>125)drawTownNpc(c,nx,ny,i);}
         drawPlayer(c,worldX,worldY);
-        if(moving){p.setColor(Color.argb(150,255,255,255));p.setStyle(Paint.Style.STROKE);p.setStrokeWidth(3);c.drawCircle(targetX,targetY,16,p);p.setStyle(Paint.Style.FILL);}c.restore();
-        box(c,0,0,W,62,Color.argb(238,17,34,56),0);box(c,13,9,210,44,Color.rgb(36,58,83),12);txt(c,"KIỆT  •  Lv."+level,26,29,15,WHITE,true,Paint.Align.LEFT);txt(c,xp+"/"+(level*100)+" XP",26,47,10,Color.rgb(204,222,242),false,Paint.Align.LEFT);
-        txt(c,"🪙 "+coins,265,36,18,GOLD,true,Paint.Align.CENTER);txt(c,"💎 "+gems,385,36,18,Color.rgb(121,223,255),true,Paint.Align.CENTER);txt(c,"⚡ "+energy,490,36,16,WHITE,true,Paint.Align.CENTER);
-        btn(c,"ONLINE",550,10,72,41,RED);btn(c,"SHOP",630,10,70,41,PURPLE);btn(c,"KHO",706,10,58,41,BLUE);btn(c,"NHIỆM VỤ",770,10,105,41,GREEN);btn(c,"⚙",883,10,62,41,Color.rgb(85,105,127));
-        box(c,12,476,540,50,Color.argb(205,19,37,56),12);txt(c,"CHẠM BẢN ĐỒ ĐỂ ĐI BỘ • KHÁM PHÁ CÁC KHU VỰC",28,506,13,WHITE,true,Paint.Align.LEFT);
-        if(nearby>=0){Landmark l=landmarks[nearby];box(c,568,470,377,58,Color.argb(235,17,34,56),13);txt(c,l.name+"  •  "+l.subtitle,584,493,12,WHITE,true,Paint.Align.LEFT);btn(c,"VÀO KHU",825,478,108,40,l.color);}
-        else{box(c,700,476,245,50,Color.argb(175,19,37,56),12);txt(c,"Đi đến tòa nhà để tương tác",822,506,12,WHITE,true,Paint.Align.CENTER);}
+        if(moving){p.setColor(Color.argb(145,255,255,255));p.setStyle(Paint.Style.STROKE);p.setStrokeWidth(4);c.drawCircle(targetX,targetY,22,p);p.setStyle(Paint.Style.FILL);}c.restore();
+        box(c,0,0,W,68,Color.argb(225,13,27,46),0);box(c,14,9,238,49,Color.rgb(31,51,73),13);
+        drawPlayer(c,42,65);txt(c,"KIỆT  •  Lv."+level,75,30,16,WHITE,true,Paint.Align.LEFT);txt(c,xp+"/"+(level*100)+" XP",75,51,11,Color.rgb(205,225,244),false,Paint.Align.LEFT);
+        box(c,282,13,106,42,Color.rgb(32,52,75),12);txt(c,"🪙 "+coins,335,40,16,GOLD,true,Paint.Align.CENTER);
+        box(c,397,13,94,42,Color.rgb(32,52,75),12);txt(c,"💎 "+gems,444,40,16,Color.rgb(120,220,255),true,Paint.Align.CENTER);
+        box(c,500,13,94,42,Color.rgb(32,52,75),12);txt(c,"⚡ "+energy,547,40,16,WHITE,true,Paint.Align.CENTER);
+        btn(c,"ONLINE",610,12,78,43,RED);btn(c,"SHOP",696,12,70,43,PURPLE);btn(c,"KHO",774,12,62,43,BLUE);btn(c,"☰",844,12,48,43,GREEN);btn(c,"⚙",900,12,46,43,Color.rgb(85,105,127));
+        box(c,16,382,166,139,Color.argb(125,11,26,43),18);btn(c,"▲",71,388,54,35,Color.argb(220,48,76,103));btn(c,"◀",20,428,47,39,Color.argb(220,48,76,103));btn(c,"▼",71,472,54,35,Color.argb(220,48,76,103));btn(c,"▶",129,428,47,39,Color.argb(220,48,76,103));
+        box(c,195,478,345,42,Color.argb(195,13,30,49),11);txt(c,"CHẠM ĐẤT ĐỂ ĐI • KHÁM PHÁ TỪNG KHU",210,505,12,WHITE,true,Paint.Align.LEFT);
+        if(nearby>=0){Landmark l=landmarks[nearby];box(c,568,468,377,58,Color.argb(238,13,29,49),14);txt(c,l.name+"  •  "+l.subtitle,584,490,12,WHITE,true,Paint.Align.LEFT);txt(c,discovered[nearby]?"ĐÃ KHÁM PHÁ":"ĐIỂM MỚI",585,510,10,Color.rgb(178,220,194),true,Paint.Align.LEFT);btn(c,"VÀO KHU",825,477,108,40,l.color);}
+        else{box(c,700,476,245,48,Color.argb(180,13,30,49),12);txt(c,"Đến gần địa điểm để tương tác",822,505,12,WHITE,true,Paint.Align.CENTER);}
     }
     private void enterLandmark(Landmark l){
         moving=false;cutsceneLandmark=l;int index=-1;for(int i=0;i<landmarks.length;i++)if(landmarks[i]==l){index=i;break;}
@@ -211,21 +370,43 @@ public final class GameView extends View {
             default:return "Một góc mới của thị trấn đang chờ bạn khám phá. Hãy dạo quanh và thử hoạt động ở đây.";
         }
     }
+    private Rect mapSceneRect(String mode){
+        switch(mode){
+            case "FISH":return new Rect(35,490,520,780);
+            case "GARDEN":return new Rect(35,70,525,355);
+            case "STUDIO":return new Rect(590,55,1165,390);
+            case "CITY":return new Rect(625,45,1170,390);
+            case "FARM":return new Rect(770,500,1185,795);
+            case "RACE":case "RUNNER":return new Rect(390,505,915,800);
+            case "SPORT":case "TAG":case "TANK":return new Rect(700,300,1180,585);
+            case "BUILD":case "SURVIVAL":return new Rect(340,500,825,795);
+            case "ARCADE":case "RHYTHM":case "PUZZLE":case "MINI":return new Rect(565,45,1170,390);
+            case "PET":return new Rect(780,325,1185,620);
+            case "HEIST":return new Rect(700,280,1180,570);
+            case "TYCOON":return new Rect(190,210,780,545);
+            default:return new Rect(360,245,920,560);
+        }
+    }
+    private void drawSceneBackground(Canvas c,String mode){
+        if(townMapArt!=null){p.setColor(Color.WHITE);p.setFilterBitmap(true);c.drawBitmap(townMapArt,mapSceneRect(mode),new RectF(0,0,W,H),p);p.setFilterBitmap(false);}
+        else bg(c,Color.rgb(86,151,179),Color.rgb(50,83,99));
+    }
     private void cutsceneScreen(Canvas c){
         if(cutsceneLandmark==null){screen="WORLD";return;}
-        if(townMapArt!=null){
-            int sw=Math.max(1,(int)(townMapArt.getWidth()*.72f)),sh=Math.max(1,(int)(townMapArt.getHeight()*.72f));
-            int cx=(int)(cutsceneLandmark.x/WORLD_W*townMapArt.getWidth()),cy=(int)(cutsceneLandmark.y/WORLD_H*townMapArt.getHeight());
-            int left=Math.max(0,Math.min(townMapArt.getWidth()-sw,cx-sw/2)),top=Math.max(0,Math.min(townMapArt.getHeight()-sh,cy-sh/2));
-            c.drawBitmap(townMapArt,new Rect(left,top,left+sw,top+sh),new RectF(0,0,W,H),p);
-        }else bg(c,Color.rgb(86,151,179),Color.rgb(50,83,99));
-        p.setColor(Color.argb(85,6,15,30));c.drawRect(0,0,W,H,p);box(c,28,28,555,56,Color.argb(205,15,32,52),15);
-        txt(c,"CẢNH KHÁM PHÁ  •  "+cutsceneLandmark.name,52,64,21,WHITE,true,Paint.Align.LEFT);drawPlayer(c,850,325);
-        box(c,28,352,904,158,Color.argb(225,14,29,48),18);txt(c,cutsceneLandmark.subtitle,58,389,18,GOLD,true,Paint.Align.LEFT);
-        txt(c,cutsceneStory(cutsceneLandmark),58,425,15,WHITE,false,Paint.Align.LEFT);
-        txt(c,"Địa điểm đã được khám phá. Cảnh giới thiệu phát trước khi vào khu.",58,458,12,Color.rgb(198,218,239),false,Paint.Align.LEFT);
-        btn(c,"TIẾP TỤC",735,464,172,40,GREEN);
+        drawSceneBackground(c,cutsceneLandmark.mode);
+        p.setColor(Color.argb(80,7,15,29));c.drawRect(0,0,W,H,p);box(c,0,0,W,64,Color.argb(215,9,20,36),0);
+        txt(c,"CHAPTER  "+String.format(java.util.Locale.US,"%02d",1+indexOfLandmark(cutsceneLandmark)),28,27,11,GOLD,true,Paint.Align.LEFT);
+        txt(c,"KHÁM PHÁ ĐỊA ĐIỂM",28,49,12,Color.rgb(210,226,245),true,Paint.Align.LEFT);
+        txt(c,cutsceneLandmark.name,480,46,22,WHITE,true,Paint.Align.CENTER);
+        drawTownNpc(c,780,352,3);drawPlayer(c,860,380);
+        box(c,28,350,904,164,Color.argb(232,12,27,46),17);
+        txt(c,cutsceneLandmark.subtitle,58,386,19,GOLD,true,Paint.Align.LEFT);
+        txt(c,cutsceneStory(cutsceneLandmark),58,420,15,WHITE,false,Paint.Align.LEFT);
+        txt(c,"Bạn đã mở khóa khu vực này. Cảnh giới thiệu phát trước khi vào.",58,453,12,Color.rgb(196,216,235),false,Paint.Align.LEFT);
+        for(int i=0;i<4;i++){p.setColor(i==0?GOLD:Color.argb(110,255,255,255));c.drawCircle(60+i*18,485,4,p);}
+        btn(c,"VÀO KHÁM PHÁ",726,462,184,42,GREEN);p.setColor(Color.argb(210,8,17,29));c.drawRect(0,526,W,H,p);
     }
+    private int indexOfLandmark(Landmark l){for(int i=0;i<landmarks.length;i++)if(landmarks[i]==l)return i;return 0;}
     private void launchLandmark(Landmark l){
         if(l==null){screen="WORLD";return;}
         switch(l.mode){
@@ -250,7 +431,7 @@ public final class GameView extends View {
         else if(arcadeType.equals("TYCOON")){if(t>5){coins+=2;t=0;persist();}}
     }
     private void arcadeScreen(Canvas c){
-        bg(c,Color.rgb(88,157,193),Color.rgb(63,102,119));header(c,arcadeTitle());if(over){result(c,"HOÀN THÀNH!","Điểm: "+arcadeScore+"  •  Thử lại hoặc quay về bản đồ",arcadeScore>0);return;}
+        drawSceneBackground(c,"ARCADE");p.setColor(Color.argb(50,9,20,34));c.drawRect(0,0,W,H,p);header(c,arcadeTitle());if(over){result(c,"HOÀN THÀNH!","Điểm: "+arcadeScore+"  •  Thử lại hoặc quay về bản đồ",arcadeScore>0);return;}
         switch(arcadeType){
             case "PUZZLE":
                 txt(c,"GHÉP CẶP CÙNG MÀU • CHỌN 2 Ô GIỐNG NHAU",480,108,17,WHITE,true,Paint.Align.CENTER);
@@ -278,14 +459,14 @@ public final class GameView extends View {
 
     private void startGarden(){screen="GARDEN";sun=200;kills=0;spawn=1.2f;sunTick=4;paused=false;over=false;t=0;zombies.clear();bullets.clear();for(int i=0;i<5;i++)Arrays.fill(garden[i],null);}
     private void gardenTick(float d){t+=d;spawn-=d;sunTick-=d;if(sunTick<=0){sun+=25;sunTick=6;}if(spawn<=0&&zombies.size()<12&&kills<15){zombies.add(new Zombie(rng.nextInt(5)));spawn=Math.max(2.2f,5.8f-gardenLevel*.2f);}for(int row=0;row<5;row++)for(int col=0;col<9;col++){Plant a=garden[row][col];if(a==null)continue;a.cd-=d;if(a.type.equals("SUN")&&a.cd<=0){sun+=25;a.cd=8;}if(a.type.equals("PEA")&&a.cd<=0){boolean has=false;for(Zombie z:zombies)if(z.row==row&&z.x>160)has=true;if(has){bullets.add(new Bullet(row,180+col*64));a.cd=1.35f;}}}for(Bullet b:bullets)b.x+=260*d;Iterator<Bullet> bi=bullets.iterator();while(bi.hasNext()){Bullet b=bi.next();boolean hit=false;for(Zombie z:zombies)if(z.row==b.row&&Math.abs(z.x-b.x)<20){z.hp-=35;hit=true;break;}if(hit||b.x>800)bi.remove();}Iterator<Zombie> zi=zombies.iterator();while(zi.hasNext()){Zombie z=zi.next();int col=Math.max(0,Math.min(8,(int)((z.x-180)/64)));Plant a=garden[z.row][col];if(a!=null&&z.x<200+col*64+34){z.bite+=d;if(z.bite>.7f){a.hp-=15;z.bite=0;if(a.hp<=0)garden[z.row][col]=null;}}else z.x-=24*d;if(z.hp<=0){zi.remove();kills++;coins+=6;}else if(z.x<150){over=true;paused=true;}}if(kills>=15&&!over){over=true;gardenLevel=Math.min(9,gardenLevel+1);energy=Math.min(100,energy+5);earn(180,45);}}
-    private void gardenScreen(Canvas c){art(c,gardenArt,0,0,W,H);box(c,0,0,W,68,Color.argb(180,13,34,52),0);btn(c,"‹",14,12,50,43,BLUE);txt(c,"GARDEN DEFENSE  •  MÀN "+gardenLevel,82,41,21,WHITE,true,Paint.Align.LEFT);txt(c,"☀ "+sun+"     Hạ "+kills+"/15",790,41,17,GOLD,true,Paint.Align.CENTER);box(c,12,82,142,360,Color.argb(220,20,43,66),15);String[] n={"SUN","PEA","NUT"};int[] cost={50,100,75},col={GOLD,GREEN,Color.rgb(155,108,69)};for(int i=0;i<3;i++){int yy=100+i*102;box(c,22,yy,122,88,plantPick.equals(n[i])?Color.rgb(255,235,176):Color.rgb(58,78,96),12);p.setColor(col[i]);c.drawCircle(54,yy+35,21,p);txt(c,n[i],89,yy+34,14,WHITE,true,Paint.Align.LEFT);txt(c,cost[i]+" ☀",89,yy+57,12,WHITE,false,Paint.Align.LEFT);}btn(c,paused?"TIẾP TỤC":"TẠM DỪNG",22,410,122,38,Color.rgb(82,103,123));for(int row=0;row<5;row++)for(int coln=0;coln<9;coln++){float x=170+coln*64,y=111+row*62;box(c,x,y,62,59,Color.argb(75,170,230,122),7);Plant a=garden[row][coln];if(a!=null){p.setColor(a.type.equals("SUN")?GOLD:a.type.equals("PEA")?GREEN:Color.rgb(155,109,69));c.drawCircle(x+31,y+30,22,p);txt(c,a.type.equals("SUN")?"☀":a.type.equals("PEA")?"●":"⬟",x+31,y+38,24,WHITE,true,Paint.Align.CENTER);}}for(Bullet b:bullets){p.setColor(Color.rgb(184,255,104));c.drawCircle(b.x,142+b.row*62,7,p);}for(Zombie z:zombies){p.setColor(Color.rgb(95,157,102));c.drawCircle(z.x,142+z.row*62,19,p);p.setColor(WHITE);c.drawCircle(z.x-7,136+z.row*62,4,p);c.drawCircle(z.x+7,136+z.row*62,4,p);}if(over)result(c,kills>=15?"CHIẾN THẮNG":"VƯỜN BỊ TRÀN","Hạ được "+kills+" quái",kills>=15);}
+    private void gardenScreen(Canvas c){drawSceneBackground(c,"GARDEN");box(c,0,0,W,68,Color.argb(180,13,34,52),0);btn(c,"‹",14,12,50,43,BLUE);txt(c,"GARDEN DEFENSE  •  MÀN "+gardenLevel,82,41,21,WHITE,true,Paint.Align.LEFT);txt(c,"☀ "+sun+"     Hạ "+kills+"/15",790,41,17,GOLD,true,Paint.Align.CENTER);box(c,12,82,142,360,Color.argb(220,20,43,66),15);String[] n={"SUN","PEA","NUT"};int[] cost={50,100,75},col={GOLD,GREEN,Color.rgb(155,108,69)};for(int i=0;i<3;i++){int yy=100+i*102;box(c,22,yy,122,88,plantPick.equals(n[i])?Color.rgb(255,235,176):Color.rgb(58,78,96),12);p.setColor(col[i]);c.drawCircle(54,yy+35,21,p);txt(c,n[i],89,yy+34,14,WHITE,true,Paint.Align.LEFT);txt(c,cost[i]+" ☀",89,yy+57,12,WHITE,false,Paint.Align.LEFT);}btn(c,paused?"TIẾP TỤC":"TẠM DỪNG",22,410,122,38,Color.rgb(82,103,123));for(int row=0;row<5;row++)for(int coln=0;coln<9;coln++){float x=170+coln*64,y=111+row*62;box(c,x,y,62,59,Color.argb(75,170,230,122),7);Plant a=garden[row][coln];if(a!=null){p.setColor(a.type.equals("SUN")?GOLD:a.type.equals("PEA")?GREEN:Color.rgb(155,109,69));c.drawCircle(x+31,y+30,22,p);txt(c,a.type.equals("SUN")?"☀":a.type.equals("PEA")?"●":"⬟",x+31,y+38,24,WHITE,true,Paint.Align.CENTER);}}for(Bullet b:bullets){p.setColor(Color.rgb(184,255,104));c.drawCircle(b.x,142+b.row*62,7,p);}for(Zombie z:zombies){p.setColor(Color.rgb(95,157,102));c.drawCircle(z.x,142+z.row*62,19,p);p.setColor(WHITE);c.drawCircle(z.x-7,136+z.row*62,4,p);c.drawCircle(z.x+7,136+z.row*62,4,p);}if(over)result(c,kills>=15?"CHIẾN THẮNG":"VƯỜN BỊ TRÀN","Hạ được "+kills+" quái",kills>=15);}
     
     private void startFish(){screen="FISH";fishPct=0;hooked=false;casting=false;reeling=false;over=false;t=0;fishWait=0;fishKg=10+rng.nextInt(91);fishX=600;}
     private void fishTick(float d){t+=d;fishX+=Math.sin(t*1.4)*14*d;fishY=300+(float)Math.cos(t)*9;if(casting){fishWait+=d;if(fishWait>2.2f){casting=false;hooked=true;}}if(hooked&&reeling)fishPct+=Math.max(1,(int)(d*(8+rod*2)));if(fishPct>=100){over=true;hooked=false;reeling=false;int reward=fishKg*(3+rod);dayFish++;energy=Math.max(0,energy-4);earn(reward,fishKg/2);}}
-    private void fishScreen(Canvas c){art(c,fishArt,0,0,W,H);box(c,0,0,W,68,Color.argb(170,8,37,68),0);btn(c,"‹",14,12,50,43,BLUE);txt(c,"CÂU CÁ VẠN CÂN",82,41,22,WHITE,true,Paint.Align.LEFT);txt(c,"Cần cấp "+rod+" • "+new String[]{"Sở Tâm","Bá Thường","Lão Ngô"}[character],775,40,15,WHITE,true,Paint.Align.CENTER);p.setColor(Color.rgb(255,243,190));p.setStrokeWidth(2.5f);c.drawLine(480,175,625,305,p);p.setColor(Color.rgb(244,94,83));c.drawCircle(625,305,8,p);p.setColor(Color.rgb(243,146,69));c.drawOval(fishX-34,fishY-14,fishX+34,fishY+14,p);p.setColor(WHITE);c.drawCircle(fishX+17,fishY-4,4,p);box(c,18,90,220,78,Color.argb(215,19,45,69),14);txt(c,"CÁ MỤC TIÊU",35,116,13,WHITE,true,Paint.Align.LEFT);txt(c,fishKg+" KG",35,151,27,GOLD,true,Paint.Align.LEFT);if(hooked){box(c,345,455,270,19,DARK,9);box(c,345,455,270*Math.min(1,fishPct/100f),19,GREEN,9);txt(c,"ĐANG KÉO "+fishPct+"%",480,445,13,WHITE,true,Paint.Align.CENTER);}if(!casting&&!hooked&&!over)btn(c,"🎣 THẢ CÂU",750,405,175,52,BLUE);if(casting)btn(c,"ĐỢI CÁ CẮN...",750,405,175,52,Color.GRAY);if(hooked)btn(c,"GIỮ KÉO!",750,405,175,52,GREEN);btn(c,"ĐỔI NHÂN VẬT",750,468,175,40,PURPLE);if(over)result(c,"CÂU THÀNH CÔNG!","Cá "+fishKg+" kg • Nhận "+(fishKg*(3+rod))+" xu",true);else txt(c,"Thả câu rồi chạm/giữ nút kéo để thu dây",470,518,14,WHITE,true,Paint.Align.CENTER);}
+    private void fishScreen(Canvas c){drawSceneBackground(c,"FISH");box(c,0,0,W,68,Color.argb(170,8,37,68),0);btn(c,"‹",14,12,50,43,BLUE);txt(c,"CÂU CÁ VẠN CÂN",82,41,22,WHITE,true,Paint.Align.LEFT);txt(c,"Cần cấp "+rod+" • "+new String[]{"Sở Tâm","Bá Thường","Lão Ngô"}[character],775,40,15,WHITE,true,Paint.Align.CENTER);p.setColor(Color.rgb(255,243,190));p.setStrokeWidth(2.5f);c.drawLine(480,175,625,305,p);p.setColor(Color.rgb(244,94,83));c.drawCircle(625,305,8,p);p.setColor(Color.rgb(243,146,69));c.drawOval(fishX-34,fishY-14,fishX+34,fishY+14,p);p.setColor(WHITE);c.drawCircle(fishX+17,fishY-4,4,p);box(c,18,90,220,78,Color.argb(215,19,45,69),14);txt(c,"CÁ MỤC TIÊU",35,116,13,WHITE,true,Paint.Align.LEFT);txt(c,fishKg+" KG",35,151,27,GOLD,true,Paint.Align.LEFT);if(hooked){box(c,345,455,270,19,DARK,9);box(c,345,455,270*Math.min(1,fishPct/100f),19,GREEN,9);txt(c,"ĐANG KÉO "+fishPct+"%",480,445,13,WHITE,true,Paint.Align.CENTER);}if(!casting&&!hooked&&!over)btn(c,"🎣 THẢ CÂU",750,405,175,52,BLUE);if(casting)btn(c,"ĐỢI CÁ CẮN...",750,405,175,52,Color.GRAY);if(hooked)btn(c,"GIỮ KÉO!",750,405,175,52,GREEN);btn(c,"ĐỔI NHÂN VẬT",750,468,175,40,PURPLE);if(over)result(c,"CÂU THÀNH CÔNG!","Cá "+fishKg+" kg • Nhận "+(fishKg*(3+rod))+" xu",true);else txt(c,"Thả câu rồi chạm/giữ nút kéo để thu dây",470,518,14,WHITE,true,Paint.Align.CENTER);}
     
     private void startStudio(){screen="STUDIO";code.clear();String saved=save.getString("script","");if(!saved.isEmpty())code.addAll(Arrays.asList(saved.split("\\n")));if(code.isEmpty()){code.add("Khi bấm cờ xanh");code.add("Di chuyển 10 bước");code.add("Nói Xin chào");}studioX=770;studioRun=false;}
-    private void studioScreen(Canvas c){bg(c,Color.rgb(64,148,211),Color.rgb(54,79,138));art(c,studioArt,0,68,W,H-68);box(c,0,0,W,68,Color.argb(195,13,29,52),0);btn(c,"‹",14,12,50,43,BLUE);txt(c,"SCRATCHBETTER STUDIO",82,41,22,WHITE,true,Paint.Align.LEFT);btn(c,studioRun?"DỪNG":"▶ CHẠY",755,12,105,43,studioRun?RED:GREEN);btn(c,"LƯU",870,12,75,43,BLUE);box(c,12,82,180,430,Color.argb(230,20,39,68),14);txt(c,"KHỐI LỆNH",28,108,16,WHITE,true,Paint.Align.LEFT);String[] b={"Di chuyển 10 bước","Xoay 15 độ","Nói Xin chào","Đợi 1 giây","Lặp lại 5 lần","Đổi màu","Tăng biến"};int[] colors={BLUE,PURPLE,GOLD,GREEN,RED,Color.MAGENTA,Color.rgb(173,119,63)};for(int i=0;i<7;i++)btn(c,b[i],23,121+i*49,158,40,colors[i]);box(c,205,82,470,430,Color.argb(225,25,42,63),14);txt(c,"KỊCH BẢN",225,109,16,WHITE,true,Paint.Align.LEFT);for(int i=0;i<code.size();i++){box(c,228,122+i*51,300,42,i==0?GREEN:BLUE,9);txt(c,code.get(i),244,149+i*51,14,WHITE,true,Paint.Align.LEFT);}btn(c,"XÓA CUỐI",230,443,142,42,RED);btn(c,"−",386,443,95,42,Color.GRAY);btn(c,"+",492,443,95,42,GREEN);box(c,690,82,258,430,Color.argb(225,20,40,64),14);txt(c,"SÂN KHẤU",710,109,16,WHITE,true,Paint.Align.LEFT);box(c,704,125,230,250,Color.rgb(194,227,237),12);p.setColor(GREEN);c.drawRect(704,312,934,375,p);p.setColor(GOLD);c.drawCircle(studioX-600,245,22,p);p.setColor(BLUE);rr.set(studioX-615,266,studioX-585,308);c.drawRoundRect(rr,8,8,p);txt(c,"Biến: "+variable,820,410,15,WHITE,true,Paint.Align.CENTER);txt(c,"Lắp các khối rồi bấm CHẠY",820,454,12,WHITE,false,Paint.Align.CENTER);}
+    private void studioScreen(Canvas c){drawSceneBackground(c,"STUDIO");box(c,0,0,W,68,Color.argb(195,13,29,52),0);btn(c,"‹",14,12,50,43,BLUE);txt(c,"SCRATCHBETTER STUDIO",82,41,22,WHITE,true,Paint.Align.LEFT);btn(c,studioRun?"DỪNG":"▶ CHẠY",755,12,105,43,studioRun?RED:GREEN);btn(c,"LƯU",870,12,75,43,BLUE);box(c,12,82,180,430,Color.argb(230,20,39,68),14);txt(c,"KHỐI LỆNH",28,108,16,WHITE,true,Paint.Align.LEFT);String[] b={"Di chuyển 10 bước","Xoay 15 độ","Nói Xin chào","Đợi 1 giây","Lặp lại 5 lần","Đổi màu","Tăng biến"};int[] colors={BLUE,PURPLE,GOLD,GREEN,RED,Color.MAGENTA,Color.rgb(173,119,63)};for(int i=0;i<7;i++)btn(c,b[i],23,121+i*49,158,40,colors[i]);box(c,205,82,470,430,Color.argb(225,25,42,63),14);txt(c,"KỊCH BẢN",225,109,16,WHITE,true,Paint.Align.LEFT);for(int i=0;i<code.size();i++){box(c,228,122+i*51,300,42,i==0?GREEN:BLUE,9);txt(c,code.get(i),244,149+i*51,14,WHITE,true,Paint.Align.LEFT);}btn(c,"XÓA CUỐI",230,443,142,42,RED);btn(c,"−",386,443,95,42,Color.GRAY);btn(c,"+",492,443,95,42,GREEN);box(c,690,82,258,430,Color.argb(225,20,40,64),14);txt(c,"SÂN KHẤU",710,109,16,WHITE,true,Paint.Align.LEFT);box(c,704,125,230,250,Color.rgb(194,227,237),12);p.setColor(GREEN);c.drawRect(704,312,934,375,p);p.setColor(GOLD);c.drawCircle(studioX-600,245,22,p);p.setColor(BLUE);rr.set(studioX-615,266,studioX-585,308);c.drawRoundRect(rr,8,8,p);txt(c,"Biến: "+variable,820,410,15,WHITE,true,Paint.Align.CENTER);txt(c,"Lắp các khối rồi bấm CHẠY",820,454,12,WHITE,false,Paint.Align.CENTER);}
     
     private void startTank(){screen="TANK";foes.clear();tankHp=3;tankPts=0;spawn=.5f;t=0;heroX=480;heroY=420;over=false;}
     private void tankTick(float d){t+=d;spawn-=d;if(spawn<=0){foes.add(new Foe(130+rng.nextInt(700),-30,65+rng.nextInt(50)));spawn=Math.max(.7f,2-t*.01f);}for(Foe f:foes)f.y+=f.s*d;Iterator<Foe>it=foes.iterator();while(it.hasNext()){Foe f=it.next();if(f.y>485){it.remove();if(Math.abs(f.x-heroX)<55){if(--tankHp<=0)over=true;}else{tankPts+=2;}}}}
@@ -324,8 +505,7 @@ public final class GameView extends View {
         p.setColor(Color.rgb(238,190,150));c.drawCircle(x,y-11,7,p);
     }
     private void cityScreen(Canvas c){
-        int sky=cityClock%48<24?Color.rgb(115,190,235):Color.rgb(39,57,91);
-        bg(c,sky,cityClock%48<24?Color.rgb(166,204,139):Color.rgb(45,65,83));
+        drawSceneBackground(c,"CITY");
         // city blocks and sidewalks
         p.setColor(Color.rgb(171,174,165));c.drawRect(0,105,750,480,p);
         p.setColor(Color.rgb(72,78,85));c.drawRect(0,270,750,380,p);c.drawRect(330,105,415,480,p);
@@ -377,7 +557,7 @@ public final class GameView extends View {
     private void changeFeed(int step){feedIndex=(feedIndex+step+5)%5;commentsOpen=false;save.edit().putInt("feedIndex",feedIndex).apply();}
     private void feedArt(Canvas c,int index,float x,float y,float w,float h){
         c.save();Path clip=new Path();clip.addRoundRect(new RectF(x,y,x+w,y+h),18,18,Path.Direction.CW);c.clipPath(clip);
-        if(index==0&&hubPosterArt!=null){p.setColor(Color.rgb(18,32,51));c.drawRect(x,y,x+w,y+h,p);p.setFilterBitmap(false);c.drawBitmap(hubPosterArt,null,new RectF(x+5,y+58,x+w-5,y+h-65),p);c.restore();return;}
+        if(index==0&&townMapArt!=null){p.setColor(Color.rgb(18,32,51));c.drawRect(x,y,x+w,y+h,p);p.setFilterBitmap(true);c.drawBitmap(townMapArt,null,new RectF(x+5,y+5,x+w-5,y+h-5),p);p.setFilterBitmap(false);c.restore();return;}
         int top=index==0?Color.rgb(49,91,145):index==1?Color.rgb(94,183,218):index==2?Color.rgb(130,197,139):index==3?Color.rgb(105,155,196):Color.rgb(57,65,110);
         int bottom=index==0?Color.rgb(246,151,116):index==1?Color.rgb(25,112,145):index==2?Color.rgb(54,139,75):index==3?Color.rgb(108,166,111):Color.rgb(145,83,173);
         p.setShader(new LinearGradient(x,y,x+w,y+h,top,bottom,Shader.TileMode.CLAMP));c.drawRect(x,y,x+w,y+h,p);p.setShader(null);
@@ -432,7 +612,7 @@ public final class GameView extends View {
     }
 
     private void buildScreen(Canvas c){
-        bg(c,Color.rgb(116,190,230),Color.rgb(102,166,100));
+        drawSceneBackground(c,"BUILD");
         header(c,"XÂY NHÀ KIỂU KHỐI");
         if(!hasHouse){
             box(c,240,130,480,270,Color.argb(238,22,43,63),20);
@@ -492,7 +672,7 @@ public final class GameView extends View {
     
     private void startRace(){screen="RACE";foes.clear();raceLane=1;raceTime=0;spawn=.7f;t=0;over=false;}
     private void raceTick(float d){t+=d;raceTime=(int)t;spawn-=d;if(spawn<=0){foes.add(new Foe(310+rng.nextInt(3)*170,-25,135+rng.nextInt(55)));spawn=1;}Iterator<Foe>i=foes.iterator();while(i.hasNext()){Foe f=i.next();f.y+=f.s*d;if(f.y>500)i.remove();else if(Math.abs(f.x-(310+raceLane*170))<45&&Math.abs(f.y-410)<60)over=true;}}
-    private void raceScreen(Canvas c){bg(c,Color.rgb(67,141,188),Color.rgb(57,104,84));header(c,"ĐUA XE");p.setColor(Color.rgb(52,57,63));rr.set(240,72,760,540);c.drawRoundRect(rr,12,12,p);p.setColor(WHITE);for(int y=75;y<540;y+=70){c.drawRect(409,y,414,y+34,p);c.drawRect(579,y,584,y+34,p);}float x=310+raceLane*170;p.setColor(BLUE);rr.set(x-28,382,x+28,454);c.drawRoundRect(rr,11,11,p);for(Foe f:foes){p.setColor(RED);rr.set(f.x-27,f.y-36,f.x+27,f.y+36);c.drawRoundRect(rr,10,10,p);}txt(c,"Sống sót "+raceTime+" giây",480,110,17,WHITE,true,Paint.Align.CENTER);btn(c,"◀",60,448,100,58,BLUE);btn(c,"▶",175,448,100,58,BLUE);if(over)result(c,"VA CHẠM!","Sống sót "+raceTime+" giây",false);}
+    private void raceScreen(Canvas c){drawSceneBackground(c,"RACE");p.setColor(Color.argb(55,12,20,32));c.drawRect(0,0,W,H,p);header(c,"ĐUA XE");p.setColor(Color.rgb(52,57,63));rr.set(240,72,760,540);c.drawRoundRect(rr,12,12,p);p.setColor(WHITE);for(int y=75;y<540;y+=70){c.drawRect(409,y,414,y+34,p);c.drawRect(579,y,584,y+34,p);}float x=310+raceLane*170;p.setColor(BLUE);rr.set(x-28,382,x+28,454);c.drawRoundRect(rr,11,11,p);for(Foe f:foes){p.setColor(RED);rr.set(f.x-27,f.y-36,f.x+27,f.y+36);c.drawRoundRect(rr,10,10,p);}txt(c,"Sống sót "+raceTime+" giây",480,110,17,WHITE,true,Paint.Align.CENTER);btn(c,"◀",60,448,100,58,BLUE);btn(c,"▶",175,448,100,58,BLUE);if(over)result(c,"VA CHẠM!","Sống sót "+raceTime+" giây",false);}
     private void miniScreen(Canvas c){bg(c,Color.rgb(121,103,203),Color.rgb(67,105,164));header(c,"MINI GAME • PHẢN XẠ");txt(c,"CHẠM CÁC NGÔI SAO",480,155,28,WHITE,true,Paint.Align.CENTER);txt(c,"Điểm: "+miniScore,480,198,19,GOLD,true,Paint.Align.CENTER);for(int i=0;i<8;i++){float x=155+(i%4)*220,y=245+(i/4)*115;box(c,x,y,150,78,i%2==0?GOLD:GREEN,17);txt(c,"★",x+75,y+53,38,WHITE,true,Paint.Align.CENTER);}txt(c,"Chạm ô sao để ghi điểm",480,510,15,WHITE,true,Paint.Align.CENTER);}
 
     private void shopScreen(Canvas c){bg(c,Color.rgb(105,151,213),Color.rgb(72,86,139));header(c,"CỬA HÀNG");box(c,100,92,760,390,Color.argb(225,22,42,66),18);txt(c,"NÂNG CẤP DÙNG CHUNG",140,130,20,WHITE,true,Paint.Align.LEFT);shopRow(c,150,"Cần câu cấp "+rod,"Câu cá khỏe hơn",rod*250,"NÂNG CẤP");shopRow(c,245,"Năng lượng +25","Chơi thêm các màn",150,"MUA");shopRow(c,340,"Hộp kim cương","Nhận 5 kim cương",300,"MUA");}
@@ -505,7 +685,7 @@ public final class GameView extends View {
     @Override public boolean onTouchEvent(MotionEvent e){float x=(e.getX()-ox)/scale,y=(e.getY()-oy)/scale;if(e.getAction()==MotionEvent.ACTION_DOWN){touchStartX=x;touchStartY=y;if(!screen.equals("ONLINE"))touch(x,y);return true;}if(e.getAction()==MotionEvent.ACTION_UP||e.getAction()==MotionEvent.ACTION_CANCEL){reeling=false;if(screen.equals("ONLINE")&&e.getAction()==MotionEvent.ACTION_UP){float dx=x-touchStartX,dy=y-touchStartY;if(Math.abs(dy)>45&&Math.abs(dy)>Math.abs(dx))changeFeed(dy<0?1:-1);else touch(x,y);}return true;}return true;}
     private boolean hit(float x,float y,float a,float b,float w,float h){return x>=a&&x<=a+w&&y>=b&&y<=b+h;}
     private void touch(float x,float y){
-        if(screen.equals("CUTSCENE")){if(hit(x,y,735,464,172,40))launchLandmark(cutsceneLandmark);invalidate();return;}
+        if(screen.equals("CUTSCENE")){if(hit(x,y,715,454,200,55))launchLandmark(cutsceneLandmark);invalidate();return;}
         if(screen.equals("WORLD")||screen.equals("HUB")){
             if(y<62){
                 if(hit(x,y,550,10,72,41))startOnline();
