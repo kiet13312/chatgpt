@@ -209,7 +209,7 @@ public final class GameView extends View {
         // waterfall ridge and harbor
         p.setColor(Color.rgb(93,126,94));Path ridge=new Path();ridge.moveTo(0,0);ridge.lineTo(780,0);ridge.lineTo(570,300);ridge.lineTo(290,455);ridge.lineTo(0,390);ridge.close();c.drawPath(ridge,p);
         p.setColor(Color.rgb(66,151,183));c.drawRoundRect(120,55,265,380,65,65,p);p.setColor(Color.rgb(155,221,225));c.drawRoundRect(158,60,211,360,25,25,p);
-        harborArt();
+        harborArt(c);
         // roads through the districts
         road(c,1180,790,450,360);road(c,1180,790,1500,310);road(c,1180,790,2070,400);road(c,1180,790,300,900);
         road(c,1180,790,900,1260);road(c,1180,790,1950,820);road(c,1180,790,1900,1320);road(c,1180,790,570,1440);
@@ -338,7 +338,7 @@ public final class GameView extends View {
         drawPlayer(c,worldX,worldY);
         if(moving){p.setColor(Color.argb(145,255,255,255));p.setStyle(Paint.Style.STROKE);p.setStrokeWidth(4);c.drawCircle(targetX,targetY,22,p);p.setStyle(Paint.Style.FILL);}c.restore();
         box(c,0,0,W,68,Color.argb(225,13,27,46),0);box(c,14,9,238,49,Color.rgb(31,51,73),13);
-        drawPlayer(c,42,65);txt(c,"KIỆT  •  Lv."+level,75,30,16,WHITE,true,Paint.Align.LEFT);txt(c,xp+"/"+(level*100)+" XP",75,51,11,Color.rgb(205,225,244),false,Paint.Align.LEFT);
+        p.setColor(Color.rgb(65,122,213));c.drawCircle(42,33,18,p);p.setColor(Color.WHITE);c.drawCircle(42,27,6,p);p.setColor(Color.rgb(31,42,58));c.drawRoundRect(31,33,53,47,6,6,p);txt(c,"KIỆT  •  Lv."+level,75,30,16,WHITE,true,Paint.Align.LEFT);txt(c,xp+"/"+(level*100)+" XP",75,51,11,Color.rgb(205,225,244),false,Paint.Align.LEFT);
         box(c,282,13,106,42,Color.rgb(32,52,75),12);txt(c,"🪙 "+coins,335,40,16,GOLD,true,Paint.Align.CENTER);
         box(c,397,13,94,42,Color.rgb(32,52,75),12);txt(c,"💎 "+gems,444,40,16,Color.rgb(120,220,255),true,Paint.Align.CENTER);
         box(c,500,13,94,42,Color.rgb(32,52,75),12);txt(c,"⚡ "+energy,547,40,16,WHITE,true,Paint.Align.CENTER);
@@ -687,7 +687,11 @@ public final class GameView extends View {
     private void touch(float x,float y){
         if(screen.equals("CUTSCENE")){if(hit(x,y,715,454,200,55))launchLandmark(cutsceneLandmark);invalidate();return;}
         if(screen.equals("WORLD")||screen.equals("HUB")){
-            if(y<62){
+            if(hit(x,y,71,388,54,35))queueWorldStep(0,-280);
+            else if(hit(x,y,20,428,47,39))queueWorldStep(-280,0);
+            else if(hit(x,y,71,472,54,35))queueWorldStep(0,280);
+            else if(hit(x,y,129,428,47,39))queueWorldStep(280,0);
+            else if(y<62){
                 if(hit(x,y,550,10,72,41))startOnline();
                 else if(hit(x,y,630,10,70,41))screen="SHOP";
                 else if(hit(x,y,706,10,58,41))screen="BAG";
