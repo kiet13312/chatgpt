@@ -1,6 +1,7 @@
 package com.kiet13312.chatlgbtgame;
 
 import android.content.Context;
+import android.content.Intent;
 import android.content.SharedPreferences;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
@@ -410,7 +411,7 @@ public final class GameView extends View {
     private void launchLandmark(Landmark l){
         if(l==null){screen="WORLD";return;}
         switch(l.mode){
-            case "GARDEN":startGarden();break;case "FISH":startFish();break;case "STUDIO":startStudio();break;case "TANK":startTank();break;case "HEIST":startHeist();break;case "SURVIVAL":startSurvival();break;case "RACE":startRace();break;case "MINI":screen="MINI";miniScore=0;break;
+            case "GARDEN":getContext().startActivity(new Intent(getContext(),GardenDefenseActivity.class));break;case "FISH":startFish();break;case "STUDIO":startStudio();break;case "TANK":startTank();break;case "HEIST":startHeist();break;case "SURVIVAL":startSurvival();break;case "RACE":startRace();break;case "MINI":screen="MINI";miniScore=0;break;
             case "SPORT":startArcade("SPORT");break;case "PUZZLE":startArcade("PUZZLE");break;case "RHYTHM":startArcade("RHYTHM");break;case "RUNNER":startArcade("RUNNER");break;
             case "PET":startArcade("PET");break;case "FARM":startArcade("FARM");break;case "MOBA":startArcade("STRATEGY");break;case "TAG":startArcade("TAG");break;case "TYCOON":startArcade("TYCOON");break;case "CITY":startCity();break;case "BUILD":startBuild("WORLD");break;case "GARAGE":startCity();break;
         }
