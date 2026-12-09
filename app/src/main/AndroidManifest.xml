@@ -17,6 +17,7 @@
         </activity>
             <activity android:name=".GardenDefenseActivity" android:screenOrientation="landscape" android:exported="false" android:theme="@android:style/Theme.Material.Light.NoActionBar" />
             <activity android:name=".FishingGameActivity" android:screenOrientation="landscape" android:exported="false" android:theme="@android:style/Theme.Material.Light.NoActionBar" />
+            <activity android:name=".FurniHeist3DActivity" android:screenOrientation="landscape" android:exported="false" android:theme="@android:style/Theme.Material.Light.NoActionBar" />
             <activity android:name=".ScratchBetterActivity" android:screenOrientation="landscape" android:exported="false" android:theme="@android:style/Theme.Material.Light.NoActionBar" />
             <activity android:name=".TankAdventuresActivity" android:screenOrientation="landscape" android:exported="false" android:theme="@android:style/Theme.Material.Light.NoActionBar" />
     </application>
